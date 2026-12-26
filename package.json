@@ -1,0 +1,25 @@
+{
+  "name": "zhixing-campus-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "知行 · 校园学习智能体：基于 MCP 的能说会做学业助理",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "mcp": "node src/mcp-server.js",
+    "demo": "node scripts/demo.js",
+    "test": "node --test --test-isolation=none tests",
+    "visual-check": "node scripts/visual-check.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

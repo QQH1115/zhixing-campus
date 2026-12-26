@@ -1,4 +1,10 @@
 node_modules/
-data/
 .env
+data/
+.npm-cache/
 *.log
+.DS_Store
+Thumbs.db
+coverage/
+.tmp/
+release/
