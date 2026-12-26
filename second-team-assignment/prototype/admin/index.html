@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理端原型 · 知行运维中心</title>
+  <link rel="icon" href="../../../public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-side">
+      <a class="admin-brand" href="../index.html">
+        <span class="brand-seal">知</span>
+        <span class="brand-text"><strong>知行</strong><small>ADMIN CONSOLE</small></span>
+      </a>
+      <div class="instance-pill"><span class="dot"></span><span>本地实例 · 原型</span><b>v1.0</b></div>
+      <nav class="admin-nav" aria-label="管理端导航">
+        <button class="admin-nav-item active" type="button" data-view="overview"><span class="ng">◈</span><span><b>运营概览</b><small>系统状态与关键指标</small></span></button>
+        <button class="admin-nav-item" type="button" data-view="model"><span class="ng">✦</span><span><b>模型与密钥</b><small>本地 / 云端双引擎</small></span></button>
+        <button class="admin-nav-item" type="button" data-view="tools"><span class="ng">⌘</span><span><b>MCP 工具</b><small>13 个工具开关与权限</small></span></button>
+        <button class="admin-nav-item" type="button" data-view="backup"><span class="ng">▣</span><span><b>数据与备份</b><small>SQLite 与本地快照</small></span></button>
+        <button class="admin-nav-item" type="button" data-view="logs"><span class="ng">≡</span><span><b>调用日志</b><small>会话、工具与耗时</small></span></button>
+        <button class="admin-nav-item" type="button" data-view="settings"><span class="ng">⚙</span><span><b>系统设置</b><small>默认偏好与降级策略</small></span></button>
+      </nav>
+      <div class="side-health">
+        <div class="health-head"><span class="pulse"></span><span>系统运行正常</span></div>
+        <p>MCP 13 / 13 · SQLite WAL</p>
+        <div class="health-row"><span>最近同步</span><b>刚刚</b></div>
+        <div class="health-row"><span>存储占用</span><b>52 KB</b></div>
+      </div>
+      <div class="side-links">
+        <a href="../user/index.html">← 用户端原型</a>
+        <a href="../index.html">原型导航</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <div>
+          <p class="kicker">ADMIN CONSOLE · 高保真原型</p>
+          <h1 id="pageTitle">运营概览</h1>
+          <p id="pageSub">本地实例的模型、工具与数据健康状态一览。</p>
+        </div>
+        <div class="top-right">
+          <span class="clock" id="clock">2026年12月25日 周五 12:00</span>
+          <button class="outline-btn" id="refreshBtn" type="button">↻ 刷新数据</button>
+          <span class="avatar">邱</span>
+        </div>
+      </header>
+
+      <section class="view-panel" data-view="overview">
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon orange">◈</div><div><p>今日对话</p><b>128</b><small><i>↑ 18%</i> 较昨日</small></div></article>
+          <article class="stat-card"><div class="stat-icon teal">⌘</div><div><p>工具调用</p><b>432</b><small><i>↑ 9.4%</i> 成功率 99.2%</small></div></article>
+          <article class="stat-card"><div class="stat-icon gold">◷</div><div><p>平均响应</p><b>0.84<em>s</em></b><small>本地模式 0.12s · 云端 1.3s</small></div></article>
+          <article class="stat-card"><div class="stat-icon blue">▣</div><div><p>数据记录</p><b>1,206</b><small>7 张表 · SQLite WAL</small></div></article>
+        </div>
+
+        <div class="grid-2">
+          <article class="panel chart-panel">
+            <div class="panel-head"><div><p class="card-kicker">7-DAY ACTIVITY</p><h2>近 7 天调用趋势</h2></div><span class="legend"><i></i>工具调用 / 天</span></div>
+            <div class="bar-chart" aria-label="近七天工具调用柱状图">
+              <div class="bar-col"><span class="bar-val">286</span><div class="bar" style="height:47%"></div><small>12/19</small></div>
+              <div class="bar-col"><span class="bar-val">312</span><div class="bar" style="height:52%"></div><small>12/20</small></div>
+              <div class="bar-col"><span class="bar-val">368</span><div class="bar" style="height:61%"></div><small>12/21</small></div>
+              <div class="bar-col"><span class="bar-val">295</span><div class="bar" style="height:49%"></div><small>12/22</small></div>
+              <div class="bar-col"><span class="bar-val">401</span><div class="bar" style="height:67%"></div><small>12/23</small></div>
+              <div class="bar-col"><span class="bar-val">452</span><div class="bar" style="height:75%"></div><small>12/24</small></div>
+              <div class="bar-col current"><span class="bar-val">432</span><div class="bar" style="height:72%"></div><small>12/25</small></div>
+            </div>
+          </article>
+          <article class="panel health-panel">
+            <div class="panel-head"><div><p class="card-kicker">SYSTEM HEALTH</p><h2>运行健康</h2></div><span class="status-pill ok">全部正常</span></div>
+            <div class="health-list">
+              <div><span><i class="safe"></i>MCP Server（stdio）</span><b>13 / 13 工具就绪</b></div>
+              <div><span><i class="safe"></i>SQLite 数据库</span><b>WAL · busy_timeout 5000ms</b></div>
+              <div><span><i class="safe"></i>模型服务</span><b>云端 deepseek-chat</b></div>
+              <div><span><i class="safe"></i>天气外部 API</span><b>wttr.in · 正常</b></div>
+              <div><span><i class="safe"></i>最近一次降级</span><b>无</b></div>
+            </div>
+            <div class="model-mini"><span class="model-badge">LLM</span><div><b>云端模型 + MCP 双引擎</b><p>本地规划引擎待命；接口失败时自动降级，已执行工具后不重复副作用。</p></div></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head"><div><p class="card-kicker">RECENT ACTIVITY</p><h2>最近工具调用</h2></div><button class="text-btn" type="button" data-goto="logs">查看全部 →</button></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>时间</th><th>会话</th><th>模式</th><th>工具 / 动作</th><th>耗时</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>12:04:18</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>add_task</code> 提交软件工程实验报告</td><td>38 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+                <tr><td>12:04:22</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>generate_study_plan</code> 3 天计划</td><td>12 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+                <tr><td>12:04:31</td><td>demo-a83f</td><td><span class="mode-tag local">LOCAL</span></td><td><code>search_notes</code> 泰勒</td><td>8 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+                <tr><td>12:04:36</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>get_weather</code> 广州 · 明天</td><td>418 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+                <tr><td>12:04:42</td><td>demo-a83f</td><td><span class="mode-tag local">LOCAL</span></td><td><code>start_focus</code> 25 分钟 · 实验报告</td><td>14 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view-panel" data-view="model" hidden>
+        <div class="mode-grid">
+          <button class="mode-card" type="button" data-mode="local"><span class="mode-radio"></span><div><span class="mode-kicker">LOCAL PLANNER</span><h3>本地规划引擎</h3><p>中文规则 NLU + 确定性排期。无需 API Key、离线可用、演示稳定；覆盖任务、计划、笔记、天气、专注全部工具。</p><div class="chips"><span>零成本</span><span>可离线</span><span>确定性</span></div></div></button>
+          <button class="mode-card selected" type="button" data-mode="cloud"><span class="mode-radio"></span><div><span class="mode-kicker">CLOUD LLM · FUNCTION CALLING</span><h3>云端大模型</h3><p>由任意 OpenAI 兼容接口自主选择并调用 MCP 工具；支持 DeepSeek、OpenAI、通义、Kimi、Ollama 等。失败时自动降级到本地引擎。</p><div class="chips"><span>自主规划</span><span>Function Calling</span><span>失败降级</span></div></div></button>
+        </div>
+        <div class="grid-2 model-grid">
+          <article class="panel form-panel">
+            <div class="panel-head"><div><p class="card-kicker">CLOUD MODEL CONFIG</p><h2>接口配置</h2></div><span class="status-pill ok" id="cloudStatus">已启用</span></div>
+            <label class="form-row"><span>服务商预设</span><select id="provider"><option>DeepSeek（OpenAI 兼容）</option><option>OpenAI</option><option>通义千问 DashScope</option><option>Kimi / Moonshot</option><option>Ollama（本地模型）</option></select></label>
+            <label class="form-row"><span>Base URL</span><input id="baseUrl" value="https://api.deepseek.com" spellcheck="false"></label>
+            <label class="form-row"><span>Model</span><input id="modelName" value="deepseek-chat" spellcheck="false"></label>
+            <label class="form-row"><span>API Key</span><div class="key-input"><input id="apiKey" type="password" value="sk-••••••••••••••••••••••••" autocomplete="off"><button type="button" id="toggleKey">显示</button></div><small>仅保存在本机 .env 文件，不写入代码仓库，也不会显示在日志中。</small></label>
+            <div class="form-actions"><button class="solid-btn" type="button" id="saveModel">保存并测试连接</button><button class="ghost-btn" type="button">恢复默认</button><span class="save-hint" id="modelHint">上次保存：2026-12-25 11:42</span></div>
+          </article>
+          <div class="stack">
+            <article class="panel">
+              <div class="panel-head"><div><p class="card-kicker">RUNTIME PARAMETERS</p><h2>运行参数</h2></div></div>
+              <div class="slider-row"><span>请求超时</span><b id="timeoutVal">45 s</b><input type="range" min="10" max="120" value="45" id="timeoutRange"></div>
+              <div class="slider-row"><span>最大工具轮数</span><b id="stepsVal">6 轮</b><input type="range" min="1" max="12" value="6" id="stepsRange"></div>
+              <div class="switch-row"><div><b>允许接口失败时自动降级</b><p>尚未执行工具时切换到本地规划引擎</p></div><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></div>
+              <div class="switch-row"><div><b>已执行工具后失败不重试</b><p>保留部分动作并提示用户，避免重复写入</p></div><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></div>
+            </article>
+            <article class="callout"><b>安全提示</b><p>真实 .env 文件已由 .gitignore 排除。网页原型中的 Key 为占位符，不会发起真实请求。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view="tools" hidden>
+        <div class="toolbar">
+          <div class="filter-group" id="toolFilters"><button class="filter active" type="button" data-tool-filter="all">全部 13</button><button class="filter" type="button" data-tool-filter="任务">任务</button><button class="filter" type="button" data-tool-filter="计划/数据">计划/数据</button><button class="filter" type="button" data-tool-filter="外部/交互">外部/交互</button></div>
+          <span class="toolbar-note">已启用 <b id="enabledToolCount">13</b> / 13 个工具 · <span class="destructive-dot"></span> 标注为破坏性</span>
+        </div>
+        <article class="panel">
+          <div class="table-wrap">
+            <table class="data-table tool-table" id="toolTable">
+              <thead><tr><th>工具</th><th>类别</th><th>说明</th><th>权限</th><th>启用</th></tr></thead>
+              <tbody>
+                <tr data-cat="任务"><td><code>add_task</code></td><td>任务</td><td>添加任务（标题、截止 ISO 时间、优先级、课程）</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="任务"><td><code>list_tasks</code></td><td>任务</td><td>按状态、课程、关键词查询任务</td><td><span class="perm read">只读</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="任务"><td><code>get_task</code></td><td>任务</td><td>按编号读取单个任务详情</td><td><span class="perm read">只读</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="任务"><td><code>update_task</code></td><td>任务</td><td>修改标题、截止时间、优先级、状态或课程</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="任务"><td><code>delete_task</code></td><td>任务</td><td>永久删除任务，仅响应用户明确删除要求</td><td><span class="perm danger">破坏性</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="计划/数据"><td><code>generate_study_plan</code></td><td>计划/数据</td><td>按未完成任务、截止时间、优先级与每日时长生成并保存学习计划</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="计划/数据"><td><code>save_note</code></td><td>计划/数据</td><td>保存笔记，自动标题，可附标签</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="计划/数据"><td><code>search_notes</code></td><td>计划/数据</td><td>按关键词检索标题、正文、标签</td><td><span class="perm read">只读</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="计划/数据"><td><code>start_focus</code></td><td>计划/数据</td><td>开始番茄专注，可绑定任务</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="计划/数据"><td><code>finish_focus</code></td><td>计划/数据</td><td>结束专注记录（completed / interrupted）</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="外部/交互"><td><code>get_weather</code></td><td>外部/交互</td><td>调用 wttr.in 查询今天/明天天气与降水概率</td><td><span class="perm net">外网只读</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="外部/交互"><td><code>set_preference</code></td><td>外部/交互</td><td>保存常用城市、称呼、默认每日学习时长</td><td><span class="perm write">写</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+                <tr data-cat="外部/交互"><td><code>get_preferences</code></td><td>外部/交互</td><td>读取长期偏好</td><td><span class="perm read">只读</span></td><td><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <div class="callout"><b>设计说明</b><p>管理端工具开关仅作为后续运维能力规划：关闭后 MCP Client 的 <code>tools/list</code> 将不返回该工具。原型演示中切换开关会即时更新计数，不调用真实服务。</p></div>
+      </section>
+
+      <section class="view-panel" data-view="backup" hidden>
+        <div class="stat-grid three">
+          <article class="stat-card"><div class="stat-icon teal">▣</div><div><p>数据库文件</p><b>52<em>KB</em></b><small>data/zhixing.db · WAL 模式</small></div></article>
+          <article class="stat-card"><div class="stat-icon orange">◷</div><div><p>最近备份</p><b>12-24<em> 23:00</em></b><small>自动快照 · 保留 7 份</small></div></article>
+          <article class="stat-card"><div class="stat-icon gold">↺</div><div><p>可恢复点</p><b>7</b><small>SQLite 在线备份，不停机</small></div></article>
+        </div>
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head"><div><p class="card-kicker">BACKUP SNAPSHOTS</p><h2>本地备份快照</h2></div><button class="solid-btn" type="button" id="createBackup">＋ 立即备份</button></div>
+            <div class="table-wrap"><table class="data-table" id="backupTable"><thead><tr><th>时间</th><th>类型</th><th>大小</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>2026-12-24 23:00</td><td>自动快照</td><td>48 KB</td><td><span class="status-pill ok">成功</span></td><td><button class="row-link" type="button">恢复</button></td></tr>
+              <tr><td>2026-12-23 23:00</td><td>自动快照</td><td>46 KB</td><td><span class="status-pill ok">成功</span></td><td><button class="row-link" type="button">恢复</button></td></tr>
+              <tr><td>2026-12-22 23:00</td><td>自动快照</td><td>44 KB</td><td><span class="status-pill ok">成功</span></td><td><button class="row-link" type="button">恢复</button></td></tr>
+              <tr><td>2026-12-21 18:32</td><td>手动备份</td><td>41 KB</td><td><span class="status-pill ok">成功</span></td><td><button class="row-link" type="button">恢复</button></td></tr>
+            </tbody></table></div>
+          </article>
+          <div class="stack">
+            <article class="panel">
+              <div class="panel-head"><div><p class="card-kicker">DATA OVERVIEW</p><h2>数据表分布</h2></div></div>
+              <div class="data-bars">
+                <div><span>messages</span><i><b style="width:82%"></b></i><em>612</em></div>
+                <div><span>tasks</span><i><b style="width:34%"></b></i><em>128</em></div>
+                <div><span>notes</span><i><b style="width:20%"></b></i><em>46</em></div>
+                <div><span>focus_sessions</span><i><b style="width:17%"></b></i><em>38</em></div>
+                <div><span>plans</span><i><b style="width:11%"></b></i><em>22</em></div>
+                <div><span>sessions / preferences</span><i><b style="width:7%"></b></i><em>8</em></div>
+              </div>
+            </article>
+            <article class="callout warning"><b>恢复前确认</b><p>恢复快照会覆盖当前本地任务、笔记与偏好；真实系统中应二次确认并先自动创建当前快照。原型仅演示流程，不修改数据。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" data-view="logs" hidden>
+        <div class="toolbar">
+          <div class="filter-group"><select id="logMode" class="select-control"><option value="">全部模式</option><option value="LLM">LLM</option><option value="LOCAL">LOCAL</option></select><select id="logStatus" class="select-control"><option value="">全部状态</option><option value="成功">成功</option><option value="失败">失败</option></select><input id="logSearch" class="search-control" placeholder="搜索工具 / 会话 / 任务…"></div>
+          <button class="outline-btn" type="button" id="exportLog">导出日志（脱敏）</button>
+        </div>
+        <article class="panel">
+          <div class="table-wrap"><table class="data-table" id="logTable"><thead><tr><th>时间</th><th>会话</th><th>模式</th><th>工具</th><th>摘要</th><th>耗时</th><th>状态</th></tr></thead><tbody>
+            <tr data-mode="LLM" data-status="成功"><td>12:04:42</td><td>demo-a83f</td><td><span class="mode-tag local">LOCAL</span></td><td><code>start_focus</code></td><td>开始 25 分钟专注 · 提交软件工程实验报告</td><td>14 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LLM" data-status="成功"><td>12:04:36</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>get_weather</code></td><td>广州明天：霾，14℃，降水概率 18%</td><td>418 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LLM" data-status="失败"><td>12:04:33</td><td>demo-7c14</td><td><span class="mode-tag llm">LLM</span></td><td><code>get_weather</code></td><td>外部接口超时（8000 ms），已提示稍后重试</td><td>8000 ms</td><td><span class="status-pill fail">失败</span></td></tr>
+            <tr data-mode="LOCAL" data-status="成功"><td>12:04:31</td><td>demo-a83f</td><td><span class="mode-tag local">LOCAL</span></td><td><code>search_notes</code></td><td>找到 1 条与「泰勒」相关的笔记</td><td>8 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LLM" data-status="成功"><td>12:04:22</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>generate_study_plan</code></td><td>生成 3 天计划 · 已排 210 分钟</td><td>12 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LLM" data-status="成功"><td>12:04:18</td><td>demo-a83f</td><td><span class="mode-tag llm">LLM</span></td><td><code>add_task</code></td><td>已添加 #1「提交软件工程实验报告」</td><td>38 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LOCAL" data-status="成功"><td>12:03:55</td><td>demo-20b1</td><td><span class="mode-tag local">LOCAL</span></td><td><code>list_tasks</code></td><td>查看任务 · 共 3 项</td><td>6 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+            <tr data-mode="LOCAL" data-status="成功"><td>12:03:50</td><td>demo-20b1</td><td><span class="mode-tag local">LOCAL</span></td><td><code>set_preference</code></td><td>已记住 daily_hours = 3</td><td>5 ms</td><td><span class="status-pill ok">成功</span></td></tr>
+          </tbody></table></div>
+        </article>
+        <div class="callout"><b>日志脱敏</b><p>列表不展示 API Key、完整对话正文与任务笔记内容；导出日志只包含会话短 ID、工具名、耗时、状态与可读摘要。</p></div>
+      </section>
+
+      <section class="view-panel" data-view="settings" hidden>
+        <div class="grid-2 settings-grid">
+          <article class="panel form-panel">
+            <div class="panel-head"><div><p class="card-kicker">DEFAULTS & PROFILE</p><h2>默认偏好</h2></div></div>
+            <label class="form-row"><span>用户称呼</span><input id="userName" value="同学" maxlength="20"></label>
+            <label class="form-row"><span>常用城市</span><input id="defaultCity" value="广州" maxlength="20"><small>天气未指定城市时优先使用此城市，其次默认「广州」。</small></label>
+            <label class="form-row"><span>默认每日学习时长</span><div class="unit-input"><input id="dailyHours" type="number" min="0.5" max="12" step="0.5" value="2"><em>小时 / 天</em></div><small>学习计划未显式说时长时使用；用户仍可在对话中临时覆盖。</small></label>
+            <div class="form-actions"><button class="solid-btn" type="button" id="saveSettings">保存设置</button><span class="save-hint" id="settingsHint">修改仅用于原型演示</span></div>
+          </article>
+          <div class="stack">
+            <article class="panel">
+              <div class="panel-head"><div><p class="card-kicker">BEHAVIOR</p><h2>交互与降级</h2></div></div>
+              <div class="switch-row"><div><b>对话展示执行轨迹</b><p>让用户看到调用了哪些 MCP 工具</p></div><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></div>
+              <div class="switch-row"><div><b>启用语音输入 / 朗读</b><p>浏览器不支持或未授权时自动降级</p></div><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></div>
+              <div class="switch-row"><div><b>高风险操作二次确认</b><p>删除任务、恢复备份、关闭全部工具</p></div><button class="switch on" type="button" role="switch" aria-checked="true"><i></i></button></div>
+            </article>
+            <article class="callout"><b>本原型范围</b><p>管理端为后续迭代规划的运维能力原型，不影响已实现的用户端 13 个 MCP 工具与本地/云端双引擎设计。</p></article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

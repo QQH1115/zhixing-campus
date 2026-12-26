@@ -1,0 +1,25 @@
+flowchart TD
+    Start(["开始：用户输入自然语言"]) --> Receive["前端 POST /api/chat<br/>AgentService 保存消息、读取上下文"]
+    Receive --> Intent{"意图识别"}
+    Intent -->|"添加任务"| Parse["解析标题、截止时间、优先级、课程"]
+    Parse --> Valid{"标题非空且参数合法?"}
+    Valid -- 否 --> AskTitle["反问用户补充任务内容"]
+    Valid -- 是 --> Add["MCP Client → add_task → SQLite"]
+    Add --> UpdateBoard["刷新看板、进度与执行轨迹"]
+    UpdateBoard --> End(["结束：返回回复"])
+    AskTitle --> End
+    Intent -->|"生成学习计划"| List["MCP list_tasks(status=open)"]
+    List --> Empty{"存在未完成任务?"}
+    Empty -- 否 --> EmptyReply["返回空计划与添加任务建议"]
+    EmptyReply --> End
+    Empty -- 是 --> Sort["按逾期/截止时间/优先级排序并估时"]
+    Sort --> Capacity["计算每日容量与时间槽"]
+    Capacity --> Allocate["依次填充，合并相邻同任务时间块"]
+    Allocate --> Warn{"有任务超期或排不下?"}
+    Warn -- 是 --> W["写入 warnings / unscheduled"]
+    Warn -- 否 --> Save
+    W --> Save["MCP generate_study_plan 保存 plans"]
+    Save --> Render["返回 plan 对象并渲染计划卡"]
+    Render --> End
+    Intent -->|"其他任务/笔记/天气/专注"| Other["进入对应工具分支"]
+    Other --> End

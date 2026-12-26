@@ -1,0 +1,22 @@
+flowchart TB
+    U["1 用户 / 浏览器<br/><small>① 发送自然语言；⑭ 接收回复与工具轨迹</small>"]
+    AG["2 AgentService<br/><small>① 接收 chat(sessionId, message)<br/>② run(history, context, now) → ⑬ 返回 reply + actions<br/>⑭ 保存消息并向浏览器返回</small>"]
+    LM["3 LlmAgent<br/><small>② 接收推理请求；③ 组装 messages + 13 tools 请求补全<br/>④ 解析 tool_calls；⑤ callTool(name, args)<br/>⑩ 解析 {ok,data}；⑪ 回填 role=tool 后再次请求<br/>⑫ 接收最终回复；⑬ 返回 reply + actions + usage</small>"]
+    O["4 OpenAI 兼容接口<br/><small>③ 接收 /chat/completions；④ 返回 tool_calls<br/>⑪ 接收回填后的上下文；⑫ 返回最终内容</small>"]
+    MC["5 MCP Client<br/><small>⑤ 接收 callTool(name,args)；⑥ 发送 tools/call<br/>⑨ 接收 content JSON；⑩ 解析为 {ok,data}</small>"]
+    MS["6 MCP Server<br/><small>⑥ 接收 JSON-RPC tools/call；⑦ 校验参数并执行<br/>⑧ 接收数据结果；⑨ 返回 content JSON</small>"]
+    DB[("7 SQLite + 外部 API<br/><small>⑦ 执行 SQL / 外部请求；⑧ 返回数据结果</small>")]
+    U -->|"①"| AG
+    AG -->|"②"| LM
+    LM -->|"③"| O
+    O -.->|"④"| LM
+    LM -->|"⑤"| MC
+    MC -->|"⑥"| MS
+    MS -->|"⑦"| DB
+    DB -.->|"⑧"| MS
+    MS -.->|"⑨"| MC
+    MC -.->|"⑩"| LM
+    LM -.->|"⑪"| O
+    O -.->|"⑫"| LM
+    LM -.->|"⑬"| AG
+    AG -.->|"⑭"| U

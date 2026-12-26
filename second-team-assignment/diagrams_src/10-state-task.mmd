@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> todo: add_task
+    todo --> doing: 开始做
+    todo --> completed: 直接完成
+    doing --> completed: 完成
+    doing --> todo: 重新打开
+    completed --> todo: 恢复为待办
+    todo --> [*]: delete_task
+    doing --> [*]: delete_task
+    completed --> [*]: delete_task

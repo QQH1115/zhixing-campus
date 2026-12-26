@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph PC["本机（Windows / macOS / Linux）"]
+        B["浏览器<br/>Edge / Chrome<br/>单页前端 SPA"]
+        subgraph NODE["Node.js 进程（npm start）"]
+            H["HTTP Server<br/>127.0.0.1:3000<br/>REST + 静态资源"]
+            A["AgentService + LocalAgent / LlmAgent"]
+            MCP["MCP Client"]
+            MCPS["MCP Server 子进程<br/>stdio JSON-RPC · 13 工具"]
+            DB[("SQLite<br/>data/zhixing.db")]
+        end
+        H --> A
+        A --> MCP
+        MCP -->|"stdio 管道"| MCPS
+        MCPS --> DB
+        B -->|"HTTP localhost"| H
+    end
+    subgraph EXT["外部服务（可选 / 按需）"]
+        LLM["OpenAI 兼容 LLM API"]
+        W["wttr.in 天气 API"]
+    end
+    A -->|"HTTPS /chat/completions"| LLM
+    MCPS -->|"HTTPS"| W

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知行 · 高保真交互原型</title>
+  <link rel="icon" href="../../public/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{--ink:#173f3d;--deep:#0f3031;--paper:#f3eee4;--card:#fffdf8;--accent:#e36a3d;--gold:#d7a343;--teal:#2b776a;--muted:#6e7f7a;--line:rgba(23,63,61,.13);--font:"Microsoft YaHei","PingFang SC",sans-serif;--serif:"Songti SC","STZhongsong","Noto Serif SC",SimSun,serif;--mono:"Cascadia Code",Consolas,monospace}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:var(--font);color:#223937;background:radial-gradient(900px 600px at 88% -10%,rgba(227,106,61,.18),transparent 60%),radial-gradient(800px 600px at 8% 110%,rgba(43,119,106,.14),transparent 60%),var(--paper)}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(23,63,61,.2) .7px,transparent .7px);background-size:24px 24px;opacity:.25}
+    .wrap{position:relative;max-width:1180px;margin:0 auto;padding:58px 28px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px}.seal{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#f08a59,#da5e31);color:#fff8ec;font:700 33px/1 var(--serif);box-shadow:0 12px 24px rgba(15,48,49,.22),inset 0 0 0 1px rgba(255,255,255,.25);transform:rotate(-3deg)}.brand strong{display:block;font:700 25px/1.2 var(--serif);letter-spacing:.12em;color:var(--deep)}.brand small{display:block;margin-top:3px;font:9px/1.3 var(--mono);letter-spacing:.24em;color:var(--teal)}.tag{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,253,248,.78);font-size:12px;color:var(--ink);white-space:nowrap}.tag b{color:var(--accent)}
+    .hero{padding:72px 0 38px;max-width:740px}.kicker{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:600 10px/1 var(--mono);letter-spacing:.22em;color:var(--teal)}.kicker::before{content:"";width:28px;height:1px;background:var(--accent)}h1{margin:0 0 18px;font:700 clamp(40px,5vw,64px)/1.2 var(--serif);letter-spacing:.02em;color:var(--deep)}h1 em{font-style:normal;color:var(--accent);background:linear-gradient(transparent 70%,rgba(227,106,61,.16) 70%,rgba(227,106,61,.16) 93%,transparent 93%);padding:0 3px 4px}.lead{margin:0;font-size:15px;line-height:1.95;color:var(--muted);max-width:620px}.lead b{color:var(--ink)}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.card{position:relative;display:flex;flex-direction:column;min-height:290px;padding:26px 26px 24px;border-radius:26px;border:1px solid rgba(255,255,255,.9);background:rgba(255,253,248,.9);box-shadow:0 22px 54px rgba(23,63,61,.09);overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s ease,box-shadow .2s ease}.card:hover{transform:translateY(-4px);box-shadow:0 30px 64px rgba(23,63,61,.15)}.card::after{content:"";position:absolute;right:-64px;bottom:-74px;width:210px;height:210px;border-radius:50%;border:1px solid rgba(23,63,61,.08);box-shadow:0 0 0 28px rgba(23,63,61,.025)}.card.admin{background:linear-gradient(145deg,#1b4a47 0%,#113335 100%);color:#fff8ec;border-color:rgba(255,255,255,.1)}.card .eyebrow{font:600 9.5px/1 var(--mono);letter-spacing:.18em;color:var(--teal);margin-bottom:15px}.card.admin .eyebrow{color:#e9ae78}.card h2{margin:0 0 9px;font:700 28px/1.3 var(--serif);color:var(--deep);letter-spacing:.03em}.card.admin h2{color:#fff9ed}.card p{margin:0;font-size:12.5px;line-height:1.85;color:var(--muted);max-width:420px}.card.admin p{color:rgba(255,248,236,.65)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.chip{padding:4px 8px;border-radius:7px;background:rgba(43,119,106,.08);color:var(--teal);font-size:10px}.card.admin .chip{background:rgba(255,248,236,.09);color:rgba(255,248,236,.8)}.go{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:22px;font-size:12.5px;font-weight:700;color:var(--accent)}.card.admin .go{color:#f3b17b}.go i{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:13px;transition:transform .2s ease}.card.admin .go i{background:#e36a3d}.card:hover .go i{transform:translateX(4px)}
+    .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}.meta div{padding:14px 16px;border-radius:15px;border:1px solid var(--line);background:rgba(255,253,248,.55)}.meta b{display:block;font:700 21px/1.2 var(--serif);color:var(--ink)}.meta span{display:block;margin-top:3px;font-size:10.5px;color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
+    @media(max-width:760px){.wrap{padding:30px 16px 28px}.top{align-items:flex-start;flex-direction:column}.hero{padding:43px 0 26px}.cards{grid-template-columns:1fr}.card{min-height:250px}.meta{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="seal">知</div>
+        <div><strong>知行</strong><small>HIGH-FIDELITY PROTOTYPE · CAMPUS AGENT</small></div>
+      </div>
+      <div class="tag"><b>高保真交互原型</b> · 演示数据，刷新即重置</div>
+    </div>
+
+    <section class="hero">
+      <p class="kicker">PROTOTYPE SHOWCASE · 原型导航</p>
+      <h1>不只聊聊，<em>还替你动手。</em></h1>
+      <p class="lead">这是「知行」校园学习智能体的高保真交互原型。你可以分别进入 <b>用户端</b> 体验一句话记任务、自动生成学习计划、笔记与番茄钟；也可以进入 <b>管理端</b> 查看模型配置、MCP 工具、数据备份和调用日志。所有操作均在前端模拟，不会修改真实数据。</p>
+    </section>
+
+    <div class="cards">
+      <a class="card" href="user/index.html">
+        <div class="eyebrow">01 / FRONT-END PROTOTYPE</div>
+        <h2>用户端 · 对话工作台</h2>
+        <p>自然语言对话 → 执行轨迹 → 待办看板与计划卡。覆盖任务管理、学习计划、笔记、天气、番茄专注、长期偏好与语音入口。</p>
+        <div class="chips"><span class="chip">任务自动解析</span><span class="chip">学习计划卡</span><span class="chip">多轮记忆</span><span class="chip">番茄钟</span></div>
+        <span class="go">进入用户端原型 <i>→</i></span>
+      </a>
+      <a class="card admin" href="admin/index.html">
+        <div class="eyebrow">02 / ADMIN PROTOTYPE</div>
+        <h2>管理端 · 运维中心</h2>
+        <p>面向本机管理员：运营概览、模型与密钥、MCP 工具开关、数据备份、调用日志与系统偏好设置。清晰区分只读监控与破坏性维护操作。</p>
+        <div class="chips"><span class="chip">13 个 MCP 工具</span><span class="chip">双引擎</span><span class="chip">数据备份</span><span class="chip">审计日志</span></div>
+        <span class="go">进入管理端原型 <i>→</i></span>
+      </a>
+    </div>
+
+    <div class="meta">
+      <div><b>13</b><span>MCP 工具</span></div>
+      <div><b>7</b><span>SQLite 数据表</span></div>
+      <div><b>2</b><span>端原型 · 用户端 + 管理端</span></div>
+      <div><b>100%</b><span>前端交互 · 无需后端</span></div>
+    </div>
+    <div class="foot">
+      <span>知行队（一人小组）· 邱启涵 · 3124005284</span>
+      <span>高保真原型仅用于设计评审与演示；产品实现见仓库主项目。</span>
+    </div>
+  </div>
+</body>
+</html>

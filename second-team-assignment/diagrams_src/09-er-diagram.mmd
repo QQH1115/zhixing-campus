@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph B["业务数据域"]
+        direction TB
+        T["<b>TASKS 任务</b><br/>id PK · title · due_at · priority<br/>status · course · created_at · updated_at · completed_at"]
+        F["<b>FOCUS_SESSIONS 专注记录</b><br/>id PK · task_id FK · minutes<br/>status · started_at · ended_at"]
+        N["<b>NOTES 笔记</b><br/>id PK · title · content<br/>tags_json · created_at · updated_at"]
+        P["<b>PLANS 学习计划</b><br/>id PK · title · start_date · days<br/>hours_per_day · content_json · created_at"]
+        R["<b>PREFERENCES 长期偏好</b><br/>key PK · value · updated_at"]
+        T ---|"1 : N 可绑定（ON DELETE SET NULL）"| F
+        T ~~~ N
+        N ~~~ P
+        P ~~~ R
+    end
+    subgraph C["对话与记忆域"]
+        direction TB
+        S["<b>SESSIONS 会话</b><br/>id PK · context_json<br/>created_at · updated_at"]
+        M["<b>MESSAGES 消息与工具轨迹</b><br/>id PK · session_id FK · role · content<br/>mode · actions_json · created_at"]
+        S ---|"1 : N 包含（ON DELETE CASCADE）"| M
+    end

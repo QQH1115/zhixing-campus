@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor U as 学生用户
+    participant W as Web 前端
+    participant A as AgentService
+    participant L as LocalAgent
+    participant C as MCP Client
+    participant S as MCP Server
+    participant D as SQLite
+    U->>W: 帮我制定 3 天复习计划，每天 2 小时
+    W->>A: POST /api/chat {sessionId, message}
+    A->>D: 保存用户消息、读取会话上下文
+    A->>L: run(text, context, now)
+    L->>L: 解析 days=3, hours_per_day=2, focus=auto
+    L->>C: callTool("generate_study_plan", args)
+    C->>S: JSON-RPC tools/call
+    S->>D: listTasks(status=open)
+    D-->>S: 未完成任务列表
+    S->>S: 排序 → 估时 → 分配时间槽 → 合并块 → 校验 warnings
+    S->>D: savePlan(content_json)
+    D-->>S: planId
+    S-->>C: {plan: {id, title, day_plans, warnings, ...}}
+    C-->>L: 解析 content JSON
+    L-->>A: 摘要回复 + actions + plan
+    A->>D: 保存助手消息/工具轨迹/上下文 last_plan_id
+    A-->>W: reply, plan, tasks, stats
+    W->>W: 渲染回复气泡、执行轨迹与计划卡
+    W-->>U: 展示摘要与每日时间块

@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant A as AgentService
+    participant L as LlmAgent
+    participant O as OpenAI 兼容接口
+    participant C as MCP Client
+    participant S as MCP Server
+    participant D as SQLite
+    A->>L: run(history, context, now)
+    L->>C: get_preferences（只读）
+    C->>S: tools/call
+    S->>D: 读取 preferences
+    D-->>S: 偏好
+    S-->>L: preferences
+    L->>O: POST /chat/completions (messages + 13 tools)
+    O-->>L: assistant.tool_calls [add_task, ...]
+    loop 每个 tool_call（最多 6 轮）
+        L->>C: callTool(name, arguments)
+        C->>S: JSON-RPC tools/call
+        S->>D: 校验后执行 SQLite / 外部 API
+        D-->>S: 数据结果
+        S-->>C: content JSON
+        C-->>L: {ok, data}
+        L->>O: 追加 assistant.tool_calls 与 role=tool 结果
+        O-->>L: 继续推理或最终内容
+    end
+    L-->>A: reply + actions + usage + context
+    A->>D: 保存助手消息、工具轨迹与上下文
+    Note over L,S: 接口失败：未执行工具→回退本地；已执行工具→保留动作、不重试
