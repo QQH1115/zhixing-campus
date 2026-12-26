@@ -1,0 +1,8 @@
+transport stdio (fallback not used; tools.fallback = null)
+tools 16
+add_task, delete_note, delete_task, finish_focus, generate_study_plan, get_preferences, get_study_report, get_task, get_weather, list_tasks, save_note, search_notes, set_preference, start_focus, update_note, update_task
+add true id=1
+note true id=1
+update_note true title=stdio Beta 笔记（已更新）
+report true notes_created=1
+过去 7 天：完成 0 项任务，完成专注 0 分钟（0 次），新增 1 条笔记，生成 0 份学习计划。目前还有 1 项待办，暂无逾期。

@@ -1,6 +1,6 @@
 {
   "name": "zhixing-campus-agent",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.1",
   "private": true,
   "description": "知行 · 校园学习智能体：基于 MCP 的能说会做学业助理",
   "type": "module",

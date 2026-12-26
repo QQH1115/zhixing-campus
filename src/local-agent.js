@@ -200,6 +200,50 @@ function extractNoteQuery(text) {
   return query.replace(/^[「“"']|[」”"']$/g, '').trim();
 }
 
+function stripNoteFieldValue(value) {
+  return String(value || '').trim().replace(/^[\s:：,，]+|[\s。.!！]+$/g, '');
+}
+
+/** Beta：解析“删除笔记 #3”“把笔记 #3 的标题改为…/内容改为…/标签改为…” */
+function extractNoteMutation(text) {
+  const s = normalizeDigits(text).trim();
+  const del = /(?:删除|删掉|删了|移除|去掉)\s*(?:我的)?\s*笔记\s*#?\s*(\d+)/u.exec(s)
+    || /(?:把|将)\s*(?:我的)?\s*笔记\s*#?\s*(\d+)\s*(?:删除|删掉|删了|移除|去掉)/u.exec(s);
+  if (del) return { type: 'delete', id: Number(del[1]) };
+  const edit = /(?:修改|更新|编辑|改写|改一下)\s*(?:我的)?\s*笔记\s*#?\s*(\d+)/u.exec(s)
+    || /(?:把|将)\s*(?:我的)?\s*笔记\s*#?\s*(\d+)/u.exec(s);
+  if (!edit) return null;
+  const id = Number(edit[1]);
+  const after = s.slice(edit.index + edit[0].length);
+  const title = /(?:标题|题目|名字)\s*(?:改为|改成|更新为|设为|变成|为|是)\s*[:：]?\s*([^，,]+?)(?=(?:[，,]\s*(?:内容|正文|标签))|$)/u.exec(after);
+  const content = /(?:内容|正文)\s*(?:改为|改成|更新为|设为|变成|为|是)\s*[:：]?\s*([^，,]+?)(?=(?:[，,]\s*(?:标题|题目|标签))|$)/u.exec(after);
+  const tags = /(?:标签)\s*(?:改为|改成|更新为|设为|变成|为|是)\s*[:：]?\s*(.+)$/u.exec(after);
+  const patch = {};
+  if (title) patch.title = stripNoteFieldValue(title[1]);
+  if (content) patch.content = stripNoteFieldValue(content[1]);
+  if (tags) patch.tags = stripNoteFieldValue(tags[1]).split(/[,，、\s]+/).map((t) => t.replace(/^#+/u, '')).filter(Boolean);
+  return { type: 'update', id, patch };
+}
+
+function extractReportDays(text) {
+  const s = normalizeDigits(text);
+  if (/今天|今日/u.test(s)) return 1;
+  if (/两周|半个月|14\s*天/u.test(s)) return 14;
+  if (/一个月|30\s*天/u.test(s)) return 30;
+  const m = /(\d+)\s*天/u.exec(s);
+  if (m) {
+    const n = Number(m[1]);
+    if (Number.isFinite(n) && n >= 1 && n <= 90) return n;
+  }
+  return 7;
+}
+
+function looksLikeStudyReport(text) {
+  return /(?:学习|学情)(?:报告|周报|总结|情况|进度|回顾)/u.test(text)
+    || /(?:总结|回顾|看看|查看|生成|给我).{0,8}(?:这周|本周|最近|近期).{0,10}学习/u.test(text)
+    || /(?:这周|本周|最近|近期).{0,10}学习.{0,8}(?:总结|报告|情况|怎么样)/u.test(text);
+}
+
 function extractFocus(text) {
   const minuteMatch = /(\d{1,3})\s*分钟/u.exec(text);
   let minutes = minuteMatch ? Number(minuteMatch[1]) : 25;
@@ -332,7 +376,8 @@ export class LocalAgent {
         '· 记任务：“明天下午3点前提交实验报告，优先级高”',
         '· 管任务：“查看待办”“完成任务 #1”“把实验报告改到周五”',
         '· 排计划：“帮我制定 3 天复习计划，每天 2 小时”',
-        '· 记笔记：“记笔记：泰勒公式的余项…” / “搜索笔记 泰勒”',
+        '· 记笔记：“记笔记：泰勒公式的余项…” / “搜索笔记 泰勒” / “把笔记 #1 的标题改为…” / “删除笔记 #1”',
+        '· 看报告：“生成我的学习报告” / “最近 30 天学习报告”',
         '· 查天气：“广州明天会下雨吗？”',
         '· 开番茄钟：“开始 25 分钟番茄钟，写高数作业”',
         '说“它”时，我会结合上一轮对话理解你指的是哪个任务。',
@@ -368,6 +413,20 @@ export class LocalAgent {
     }
 
     // 3. 笔记（先于添加/计划，避免“记笔记：学习计划”被误判）
+    const noteMutation = extractNoteMutation(normalized);
+    if (noteMutation) {
+      if (noteMutation.type === 'delete') {
+        const { result } = await this.invoke('delete_note', { id: noteMutation.id }, actions);
+        if (!result.ok) return done(`笔记没有删除成功：${result.error}`, { suggestions: ['查看最近笔记', '查看我的待办'] });
+        return done(`已删除笔记 #${result.data.note.id}「${result.data.note.title}」。`, { suggestions: ['查看最近笔记', '先记一条新笔记'] });
+      }
+      if (!Object.keys(noteMutation.patch).length) {
+        return done('想修改这条笔记的什么？可以说“把笔记 #1 的标题改为……”“修改笔记 #1 内容为……”“把笔记 #1 标签改为 高数、期末”。');
+      }
+      const { result } = await this.invoke('update_note', { id: noteMutation.id, ...noteMutation.patch }, actions);
+      if (!result.ok) return done(`笔记没有更新成功：${result.error}`, { suggestions: ['查看最近笔记'] });
+      return done(`已更新笔记 #${result.data.note.id}「${result.data.note.title}」。`, { suggestions: ['搜索笔记 泰勒', '查看最近笔记', '生成我的学习报告'] });
+    }
     const savedNote = extractSaveNote(normalized);
     if (savedNote) {
       if (!savedNote.content) return done('想让我记下什么内容？可以说“记笔记：泰勒公式的余项是……”。');
@@ -396,7 +455,18 @@ export class LocalAgent {
       });
     }
 
-    // 4. 学习计划
+    // 4. 学习报告（纯读汇总；先于计划/列表，避免“学习总结”被误判）
+    if (looksLikeStudyReport(normalized)) {
+      const reportDays = extractReportDays(normalized);
+      const { result } = await this.invoke('get_study_report', { days: reportDays }, actions);
+      if (!result.ok) return done(`学习报告暂时生成失败：${result.error}`, { suggestions: ['查看我的待办', '查看最近笔记'] });
+      const r = result.data.report;
+      return done(`学习报告 · 近 ${r.days} 天（${r.from} 至 ${r.to}）\n${result.data.summary}`, {
+        suggestions: ['查看我的待办', '帮我制定 3 天学习计划', '开始 25 分钟番茄钟'],
+      });
+    }
+
+    // 5. 学习计划
     if (looksLikePlan(normalized)) {
       const options = extractPlanOptions(normalized, now);
       let hours = options.hoursPerDay;

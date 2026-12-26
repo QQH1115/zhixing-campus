@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { dateKey, startOfShanghaiDay } from './calendar.js';
 
 const PRIORITIES = new Set(['high', 'medium', 'low']);
 const TASK_STATUSES = new Set(['todo', 'doing', 'completed']);
@@ -19,6 +20,11 @@ function safeJson(text, fallback) {
 
 function cleanText(value, max) {
   return String(value ?? '').replace(/\r\n/g, '\n').trim().slice(0, max);
+}
+
+function normalizeNoteTags(tags) {
+  return (Array.isArray(tags) ? tags : String(tags ?? '').split(/[,，\s]+/))
+    .map((t) => cleanText(t, 20)).filter(Boolean).slice(0, 8);
 }
 
 function normalizePriority(value) {
@@ -237,8 +243,7 @@ export class Store {
     const firstLine = cleanContent.split('\n')[0].replace(/^#+\s*/, '');
     const autoTitle = firstLine.replace(/[。.!！?？；;]+$/u, '');
     const cleanTitle = cleanText(title, 80).replace(/[。.!！]+$/u, '') || (autoTitle.length > 28 ? `${autoTitle.slice(0, 28)}…` : autoTitle);
-    const tagList = (Array.isArray(tags) ? tags : String(tags).split(/[,，\s]+/))
-      .map((t) => cleanText(t, 20)).filter(Boolean).slice(0, 8);
+    const tagList = normalizeNoteTags(tags);
     const now = nowIso();
     const result = this.db.prepare(`
       INSERT INTO notes (title, content, tags_json, created_at, updated_at)
@@ -262,6 +267,96 @@ export class Store {
       SELECT * FROM notes WHERE title LIKE ? OR content LIKE ? OR tags_json LIKE ?
       ORDER BY updated_at DESC LIMIT ?
     `).all(like, like, like, lim).map(mapNote);
+  }
+
+  updateNote(id, patch = {}) {
+    const existing = this.getNote(id);
+    if (!existing) throw new Error(`笔记 #${id} 不存在`);
+    const sets = [];
+    const params = [];
+    if (patch.title !== undefined) {
+      const title = cleanText(patch.title, 80).replace(/[。.!！]+$/u, '');
+      if (!title) throw new Error('笔记标题不能为空');
+      sets.push('title = ?'); params.push(title);
+    }
+    if (patch.content !== undefined) {
+      const content = cleanText(patch.content, 5000);
+      if (!content) throw new Error('笔记内容不能为空');
+      sets.push('content = ?'); params.push(content);
+    }
+    if (patch.tags !== undefined) {
+      sets.push('tags_json = ?'); params.push(JSON.stringify(normalizeNoteTags(patch.tags)));
+    }
+    if (!sets.length) throw new Error('没有可更新的字段');
+    sets.push('updated_at = ?'); params.push(nowIso());
+    this.db.prepare(`UPDATE notes SET ${sets.join(', ')} WHERE id = ?`).run(...params, existing.id);
+    return this.getNote(existing.id);
+  }
+
+  deleteNote(id) {
+    const existing = this.getNote(id);
+    if (!existing) throw new Error(`笔记 #${id} 不存在`);
+    this.db.prepare('DELETE FROM notes WHERE id = ?').run(existing.id);
+    return existing;
+  }
+
+  /**
+   * Beta：按北京时间自然日汇总过去 N 天（含今天）的学习记录。
+   * 纯读操作，不做任何写入；没有记录时返回可解释的零值报告。
+   */
+  getStudyReport({ days = 7, now = new Date() } = {}) {
+    const windowDays = Math.min(Math.max(Math.round(Number(days)) || 7, 1), 90);
+    const endDate = now instanceof Date ? now : new Date(now);
+    if (Number.isNaN(endDate.getTime())) throw new Error('学习报告的结束时间无效');
+    const firstDay = startOfShanghaiDay(new Date(endDate.getTime() - (windowDays - 1) * 24 * 60 * 60 * 1000));
+    const since = firstDay.toISOString();
+    const until = endDate.toISOString();
+    const completedTasks = this.db.prepare(`
+      SELECT id, title, priority, completed_at FROM tasks
+      WHERE status = 'completed' AND completed_at IS NOT NULL AND completed_at >= ? AND completed_at <= ?
+    `).all(since, until);
+    const completedFocus = this.db.prepare(`
+      SELECT id, minutes, started_at FROM focus_sessions
+      WHERE status = 'completed' AND started_at >= ? AND started_at <= ?
+    `).all(since, until);
+    const interruptedFocus = this.db.prepare(`
+      SELECT COUNT(*) AS count FROM focus_sessions
+      WHERE status = 'interrupted' AND started_at >= ? AND started_at <= ?
+    `).get(since, until);
+    const newNotes = this.db.prepare('SELECT id, created_at FROM notes WHERE created_at >= ? AND created_at <= ?').all(since, until);
+    const newPlans = this.db.prepare('SELECT id, created_at FROM plans WHERE created_at >= ? AND created_at <= ?').all(since, until);
+    const openRow = this.db.prepare("SELECT COUNT(*) AS count FROM tasks WHERE status IN ('todo', 'doing')").get();
+    const overdueRow = this.db.prepare(`
+      SELECT COUNT(*) AS count FROM tasks
+      WHERE status IN ('todo', 'doing') AND due_at IS NOT NULL AND due_at < ?
+    `).get(until);
+    const focusMinutes = completedFocus.reduce((sum, row) => sum + Number(row.minutes), 0);
+    const activeDays = new Set([
+      ...completedTasks.map((row) => dateKey(new Date(row.completed_at))),
+      ...completedFocus.map((row) => dateKey(new Date(row.started_at))),
+      ...newNotes.map((row) => dateKey(new Date(row.created_at))),
+      ...newPlans.map((row) => dateKey(new Date(row.created_at))),
+    ]).size;
+    const report = {
+      days: windowDays,
+      from: dateKey(firstDay),
+      to: dateKey(endDate),
+      tasks_completed: completedTasks.length,
+      high_priority_completed: completedTasks.filter((row) => row.priority === 'high').length,
+      focus_minutes: focusMinutes,
+      focus_sessions: completedFocus.length,
+      focus_interrupted: Number(interruptedFocus.count),
+      notes_created: newNotes.length,
+      plans_created: newPlans.length,
+      active_days: activeDays,
+      open_tasks: Number(openRow.count),
+      overdue_tasks: Number(overdueRow.count),
+    };
+    const activity = completedTasks.length + completedFocus.length + newNotes.length + newPlans.length;
+    const summary = activity === 0
+      ? `过去 ${windowDays} 天还没有学习记录。${report.open_tasks > 0 ? `目前有 ${report.open_tasks} 项待办` : '从一堆待办开始'}，先完成一项小任务或开一个番茄钟，下一次报告就有数据了。`
+      : `过去 ${windowDays} 天：完成 ${report.tasks_completed} 项任务${report.high_priority_completed ? `（高优先级 ${report.high_priority_completed} 项）` : ''}，完成专注 ${report.focus_minutes} 分钟（${report.focus_sessions} 次），新增 ${report.notes_created} 条笔记，生成 ${report.plans_created} 份学习计划。${report.overdue_tasks > 0 ? `目前还有 ${report.open_tasks} 项待办，其中 ${report.overdue_tasks} 项已逾期，建议先处理最紧急的一项。` : report.open_tasks > 0 ? `目前还有 ${report.open_tasks} 项待办，暂无逾期。` : '当前没有待办，可以安排下一个学习目标。'}`;
+    return { report, summary };
   }
 
   // ---------------------------------------------------------------- plans

@@ -111,7 +111,7 @@ export function createHttpServer({ config, agent, tools, store, now = () => new 
         return sendJson(res, 200, {
           ok: true,
           name: '知行 · 校园学习智能体',
-          version: '1.0.0',
+          version: '1.1.0-beta.1',
           modeInfo: agent.modeInfo(),
           serverTime: now().toISOString(),
           tools: tools.tools.map((t) => ({ name: t.name, title: t.title || t.annotations?.title || t.name })),

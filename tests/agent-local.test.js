@@ -180,6 +180,47 @@ test('本地引擎：保存与搜索笔记', async () => {
   assert.match(none.reply, /没有找到/);
 });
 
+test('Beta 本地引擎：修改笔记标题/内容/标签并删除', async () => {
+  const sid = newSession();
+  const saved = await chat('记笔记：矩阵相似对角化的条件是它有 n 个线性无关的特征向量。', sid);
+  const note = actionOf(saved, 'save_note').data.note;
+
+  const renamed = await chat(`把笔记 #${note.id} 的标题改为 线代复习要点`, sid);
+  assert.equal(actionOf(renamed, 'update_note').ok, true);
+  assert.equal(runtime.store.getNote(note.id).title, '线代复习要点');
+  assert.match(renamed.reply, /已更新笔记/);
+
+  const re正文 = await chat(`修改笔记 #${note.id} 内容为 特征值与特征向量是期末考试重点。`, sid);
+  assert.equal(actionOf(re正文, 'update_note').ok, true);
+  assert.match(runtime.store.getNote(note.id).content, /特征值与特征向量是期末考试重点/);
+
+  const retagged = await chat(`把笔记 #${note.id} 标签改为 线代、期末`, sid);
+  assert.equal(actionOf(retagged, 'update_note').ok, true);
+  assert.deepEqual(runtime.store.getNote(note.id).tags, ['线代', '期末']);
+
+  const removed = await chat(`删除笔记 #${note.id}`, sid);
+  assert.equal(actionOf(removed, 'delete_note').ok, true);
+  assert.equal(runtime.store.getNote(note.id), null);
+  assert.match(removed.reply, /已删除笔记/);
+
+  const missing = await chat(`删除笔记 #${note.id}`, sid);
+  assert.match(missing.reply, /笔记没有删除成功/);
+});
+
+test('Beta 本地引擎：一句话生成学习报告并支持天数范围', async () => {
+  const sid = newSession();
+  const res = await chat('生成我的学习报告', sid);
+  const action = actionOf(res, 'get_study_report');
+  assert.equal(action.ok, true);
+  assert.equal(action.args.days, 7);
+  assert.match(res.reply, /学习报告 · 近 7 天/);
+  assert.match(res.reply, /完成 \d+ 项任务/);
+
+  const month = await chat('看看最近 30 天的学习情况', sid);
+  assert.equal(actionOf(month, 'get_study_report').args.days, 30);
+  assert.match(month.reply, /近 30 天/);
+});
+
 test('本地引擎：番茄钟解析时长并绑定任务', async () => {
   const sid = newSession();
   await chat('提醒我背单词', sid);

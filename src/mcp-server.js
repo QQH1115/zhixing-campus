@@ -56,7 +56,7 @@ const prioritySchema = z.enum(['high', 'medium', 'low']).describe('优先级：h
  * 创建一个「知行」MCP Server。所有工具直接复用 SQLite Store，不依赖 Web 服务。
  */
 export function createZhixingMcpServer({ store, config = loadConfig(), now = () => new Date(), fetchImpl = globalThis.fetch }) {
-  const server = new McpServer({ name: 'zhixing-campus-agent', version: '1.0.0' });
+  const server = new McpServer({ name: 'zhixing-campus-agent', version: '1.1.0-beta.1' });
 
   server.registerTool('add_task', {
     title: '添加任务',
@@ -227,6 +227,28 @@ export function createZhixingMcpServer({ store, config = loadConfig(), now = () 
     return { notes, count: notes.length };
   }));
 
+  server.registerTool('update_note', {
+    title: '更新笔记',
+    description: '更新已有笔记的标题、正文或标签；只需传入要修改的字段。',
+    inputSchema: z.object({
+      id: z.number().int().positive(),
+      title: z.string().min(1).max(80).optional(),
+      content: z.string().min(1).max(5000).optional(),
+      tags: z.array(z.string().max(20)).max(8).optional(),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, guarded(async (args) => {
+    const { id, ...patch } = args;
+    return { note: store.updateNote(id, patch) };
+  }));
+
+  server.registerTool('delete_note', {
+    title: '删除笔记',
+    description: '按编号删除一条笔记；仅在用户明确要求删除时调用。',
+    inputSchema: z.object({ id: z.number().int().positive() }),
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  }, guarded(async (args) => ({ deleted: true, note: store.deleteNote(args.id) })));
+
   server.registerTool('start_focus', {
     title: '开始专注计时',
     description: '为某个任务开始一个番茄钟/专注计时（默认 25 分钟），会在页面上显示倒计时。',
@@ -278,6 +300,15 @@ export function createZhixingMcpServer({ store, config = loadConfig(), now = () 
     inputSchema: z.object({}),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, guarded(async () => ({ preferences: store.getPreferences() })));
+
+  server.registerTool('get_study_report', {
+    title: '生成学习报告',
+    description: '按北京时间汇总过去 N 天（含今天，默认 7 天，1–90 天）的学习记录：完成任务、专注分钟、新增笔记/计划、活跃天数与待办风险。',
+    inputSchema: z.object({
+      days: z.number().int().min(1).max(90).optional().describe('统计最近多少天，默认 7 天'),
+    }),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, guarded(async (args) => store.getStudyReport({ days: args.days ?? 7, now: now() })));
 
   return server;
 }

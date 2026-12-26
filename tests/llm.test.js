@@ -72,7 +72,7 @@ test('LLM 模式：工具定义来自 MCP，Function Calling 两轮循环后把�
     assert.equal(first.url, '/v1/chat/completions');
     assert.equal(first.headers.authorization, 'Bearer test-key-not-real');
     assert.equal(first.body.model, 'mock-model');
-    assert.equal(first.body.tools.length, 13);
+    assert.equal(first.body.tools.length, 16);
     const toolNames = first.body.tools.map((t) => t.function.name);
     assert.ok(toolNames.includes('generate_study_plan'));
     assert.ok(toolNames.includes('get_weather'));

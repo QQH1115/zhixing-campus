@@ -54,8 +54,8 @@ test('健康检查、首页与静态资源可访问，并带基础安全响应�
   assert.equal(response.status, 200);
   assert.equal(data.ok, true);
   assert.equal(data.modeInfo.mode, 'local');
-  assert.equal(data.modeInfo.tools, 13);
-  assert.equal(data.tools.length, 13);
+  assert.equal(data.modeInfo.tools, 16);
+  assert.equal(data.tools.length, 16);
   assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
 
@@ -95,7 +95,7 @@ test('POST /api/chat 完成一次对话并持久化消息与工具轨迹', async
   assert.equal(data.actions[0].tool, 'add_task');
   assert.equal(data.tasks.length, 1);
   assert.equal(data.stats.open, 1);
-  assert.equal(data.modeInfo.tools, 13);
+  assert.equal(data.modeInfo.tools, 16);
 
   const session = await json('/api/session/http-session-1');
   assert.equal(session.response.status, 200);

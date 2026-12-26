@@ -30,12 +30,13 @@ after(async () => {
 
 const call = (name, args = {}) => runtime.tools.callTool(name, args);
 
-test('MCP tools/list 暴露 13 个工具，覆盖任务、计划、天气、笔记、专注与偏好', async () => {
+test('MCP tools/list 暴露 16 个工具，覆盖任务、计划、天气、笔记全生命周期、专注、偏好与学习报告', async () => {
   assert.equal(runtime.tools.fallback ? 'memory' : 'stdio', 'memory');
   const names = runtime.tools.tools.map((t) => t.name).sort();
   assert.deepEqual(names, [
-    'add_task', 'delete_task', 'finish_focus', 'generate_study_plan', 'get_preferences', 'get_task', 'get_weather',
-    'list_tasks', 'save_note', 'search_notes', 'set_preference', 'start_focus', 'update_task',
+    'add_task', 'delete_note', 'delete_task', 'finish_focus', 'generate_study_plan', 'get_preferences',
+    'get_study_report', 'get_task', 'get_weather', 'list_tasks', 'save_note', 'search_notes',
+    'set_preference', 'start_focus', 'update_note', 'update_task',
   ]);
   assert.ok(runtime.tools.tools.every((t) => t.description && t.inputSchema?.type === 'object'));
 });
@@ -74,7 +75,7 @@ test('任务 CRUD：添加、查看、改优先级、完成、删除与错误分
   assert.match(missing.error, /不存在/);
 });
 
-test('笔记保存与关键词搜索', async () => {
+test('笔记全生命周期：保存、搜索、更新标题/内容/标签、删除与错误分支', async () => {
   const saved = await call('save_note', { content: '泰勒公式的余项可以用拉格朗日余项或佩亚诺余项表示。', tags: ['高数', '公式'] });
   assert.equal(saved.ok, true);
   assert.equal(saved.data.note.title, '泰勒公式的余项可以用拉格朗日余项或佩亚诺余项表示');
@@ -84,6 +85,26 @@ test('笔记保存与关键词搜索', async () => {
   assert.equal(found.data.count, 1);
   const none = await call('search_notes', { query: '不存在的关键词xyz' });
   assert.equal(none.data.count, 0);
+
+  // Beta：更新笔记（标题、正文、标签）并可被新关键词检索
+  const updated = await call('update_note', { id: saved.data.note.id, title: '泰勒公式复习提纲', content: '拉格朗日余项与佩亚诺余项的适用条件对比。', tags: ['高数', '期末'] });
+  assert.equal(updated.ok, true);
+  assert.equal(updated.data.note.title, '泰勒公式复习提纲');
+  assert.match(updated.data.note.content, /拉格朗日余项/);
+  assert.deepEqual(updated.data.note.tags, ['高数', '期末']);
+  const oldFound = await call('search_notes', { query: '佩亚诺' });
+  assert.equal(oldFound.data.count, 1);
+  assert.equal((await call('update_note', { id: saved.data.note.id, content: '   ' })).ok, false);
+  assert.equal((await call('update_note', { id: 99999, title: '不存在' })).ok, false);
+
+  // Beta：删除笔记；再次删除应返回可读错误
+  const removed = await call('delete_note', { id: saved.data.note.id });
+  assert.equal(removed.ok, true);
+  assert.equal(removed.data.note.id, saved.data.note.id);
+  assert.equal((await call('search_notes', { query: '拉格朗日' })).data.count, 0);
+  const removedAgain = await call('delete_note', { id: saved.data.note.id });
+  assert.equal(removedAgain.ok, false);
+  assert.match(removedAgain.error, /不存在/);
 });
 
 test('长期偏好保存与读取', async () => {
@@ -144,4 +165,35 @@ test('专注计时工具可关联任务并结束', async () => {
   assert.equal(ended.ok, true);
   assert.equal(ended.data.focus.status, 'completed');
   assert.ok(ended.data.focus.ended_at);
+});
+
+test('Beta：学习报告工具汇总任务、专注、笔记、计划、活跃天数与待办风险', async () => {
+  const before = await call('get_study_report', { days: 7 });
+  assert.equal(before.ok, true);
+  assert.equal(before.data.report.days, 7);
+  assert.match(before.data.report.from, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(before.data.summary.length > 0);
+
+  // 新增并完成一项高优先级任务 + 30 分钟专注，报告应只读地反映增量
+  const added = await call('add_task', { title: 'Beta 学习报告验证任务', priority: 'high' });
+  await call('update_task', { id: added.data.task.id, status: 'completed' });
+  const started = await call('start_focus', { task_id: added.data.task.id, minutes: 30 });
+  await call('finish_focus', { id: started.data.focus.id, completed: true });
+  await call('save_note', { title: 'Beta 报告验证笔记', content: '验证报告会计入新增笔记。' });
+
+  const after = await call('get_study_report', { days: 7 });
+  const b = before.data.report;
+  const a = after.data.report;
+  assert.equal(a.tasks_completed, b.tasks_completed + 1);
+  assert.equal(a.high_priority_completed, b.high_priority_completed + 1);
+  assert.equal(a.focus_minutes, b.focus_minutes + 30);
+  assert.equal(a.focus_sessions, b.focus_sessions + 1);
+  assert.equal(a.notes_created, b.notes_created + 1);
+  assert.equal(a.open_tasks, b.open_tasks);
+  assert.match(after.data.summary, /过去 7 天/);
+
+  // 天数边界校验：1 天和 90 天合法；0 与 91 被 Zod 拒绝
+  assert.equal((await call('get_study_report', { days: 90 })).data.report.days, 90);
+  assert.equal((await call('get_study_report', { days: 0 })).ok, false);
+  assert.equal((await call('get_study_report', { days: 91 })).ok, false);
 });

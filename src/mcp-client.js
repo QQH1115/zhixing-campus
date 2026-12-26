@@ -40,7 +40,7 @@ export class McpToolClient {
     transport.stderr?.on('data', (chunk) => {
       this.lastStderr = `${this.lastStderr}${chunk.toString()}`.slice(-4000);
     });
-    const client = new Client({ name: 'zhixing-web-agent', version: '1.0.0' });
+    const client = new Client({ name: 'zhixing-web-agent', version: '1.1.0-beta.1' });
     let connectedClient = client;
     let connectedTransport = transport;
     let fallback = null;
@@ -63,7 +63,7 @@ export class McpToolClient {
       const memoryServer = createZhixingMcpServer({ store: memoryStore, config: this.config });
       const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
       await memoryServer.connect(serverSide);
-      connectedClient = new Client({ name: 'zhixing-web-agent-memory', version: '1.0.0' });
+      connectedClient = new Client({ name: 'zhixing-web-agent-memory', version: '1.1.0-beta.1' });
       await connectedClient.connect(clientSide);
       connectedTransport = clientSide;
       fallback = { server: memoryServer, store: memoryStore };

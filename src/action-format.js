@@ -8,10 +8,13 @@ export const TOOL_LABELS = {
   get_weather: '查询天气',
   save_note: '保存笔记',
   search_notes: '搜索笔记',
+  update_note: '更新笔记',
+  delete_note: '删除笔记',
   start_focus: '开始专注',
   finish_focus: '结束专注',
   set_preference: '记住偏好',
   get_preferences: '读取偏好',
+  get_study_report: '生成学习报告',
 };
 
 /** 生成给时间线 UI 看的一句执行摘要。 */
@@ -43,6 +46,10 @@ export function summarizeToolResult(tool, result) {
       return `已保存笔记「${data.note?.title}」`;
     case 'search_notes':
       return `找到 ${data.count} 条笔记`;
+    case 'update_note':
+      return `已更新笔记 #${data.note?.id}「${data.note?.title}」`;
+    case 'delete_note':
+      return `已删除笔记 #${data.note?.id}「${data.note?.title}」`;
     case 'start_focus':
       return `开始 ${data.focus?.minutes} 分钟专注${data.focus?.task ? ` · ${data.focus.task.title}` : ''}`;
     case 'finish_focus':
@@ -51,6 +58,10 @@ export function summarizeToolResult(tool, result) {
       return `已记住 ${data.preference?.key} = ${data.preference?.value}`;
     case 'get_preferences':
       return `已读取 ${Object.keys(data.preferences || {}).length} 项长期偏好`;
+    case 'get_study_report': {
+      const r = data.report || {};
+      return `近 ${r.days ?? 7} 天学习报告 · 完成 ${r.tasks_completed ?? 0} 项任务 · 专注 ${r.focus_minutes ?? 0} 分钟`;
+    }
     default:
       return '执行完成';
   }
