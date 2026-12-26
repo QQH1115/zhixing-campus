@@ -1,0 +1,63 @@
+classDiagram
+    direction LR
+    class AgentService {
+        +chat(sessionId, message)
+        +getSession(sessionId)
+        +snapshotTasks()
+        +stats()
+    }
+    class LocalAgent {
+        +run(text, context)
+        -parseTime()
+        -routeIntent()
+    }
+    class LlmAgent {
+        +run(history, context)
+        -chatCompletion(body)
+    }
+    class McpToolClient {
+        +connect()
+        +callTool(name, args)
+        +close()
+    }
+    class McpServer {
+        +registerTool()
+        +add_task()
+        +generate_study_plan()
+        +get_weather()
+    }
+    class Store {
+        +createTask()
+        +listTasks()
+        +updateTask()
+        +deleteTask()
+        +createNote()
+        +searchNotes()
+        +savePlan()
+        +startFocus()
+        +finishFocus()
+        +setPreference()
+        +addMessage()
+    }
+    class Task
+    class Note
+    class Plan
+    class FocusSession
+    class Preference
+    class Session
+    class Message
+    AgentService --> LocalAgent
+    AgentService --> LlmAgent
+    AgentService --> Store
+    LocalAgent --> McpToolClient
+    LlmAgent --> McpToolClient
+    McpToolClient --> McpServer : JSON-RPC tools/call
+    McpServer --> Store
+    Store --> Task : 管理
+    Store --> Note : 管理
+    Store --> Plan : 管理
+    Store --> FocusSession : 管理
+    Store --> Preference : 管理
+    Store --> Session : 管理
+    Session --> Message : 包含
+    FocusSession --> Task : 可绑定

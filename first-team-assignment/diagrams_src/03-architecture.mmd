@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph U[用户层]
+        B[浏览器单页应用]
+    end
+    subgraph A[应用层]
+        H[Node HTTP 服务]
+        AG[AgentService 编排]
+        LA[LocalAgent 本地规划引擎]
+        LL[LlmAgent 云端推理]
+    end
+    subgraph P[协议层]
+        MC[MCP Client]
+        MS[MCP Server 13 个工具]
+    end
+    subgraph C[能力与数据层]
+        DB[(SQLite 7 张表)]
+        W[wttr.in 天气 API]
+        O[OpenAI 兼容 LLM 可选]
+    end
+    B --> H --> AG
+    AG --> LA
+    AG --> LL
+    LA --> MC
+    LL --> MC
+    MC -->|stdio JSON-RPC| MS
+    MS --> DB
+    MS --> W
+    LL --> O
